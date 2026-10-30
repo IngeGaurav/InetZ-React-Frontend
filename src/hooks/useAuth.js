@@ -10,6 +10,7 @@ import {
   logout as logoutAction,
   clearAuthError,
 } from '@/redux/slices/authSlice';
+import { clearRecalc } from '@/redux/slices/recalcSlice';
 import { ROUTES } from '@/constants/routes';
 import { authService } from '@/services/authService';
 import { toast } from 'sonner';
@@ -63,6 +64,7 @@ export const useAuth = () => {
     } catch {
       // Best-effort — clear client state even if server call fails
     } finally {
+      dispatch(clearRecalc()); // a pending "recalculate?" must not outlive the session
       dispatch(logoutAction());
       navigate(ROUTES.LOGIN);
     }

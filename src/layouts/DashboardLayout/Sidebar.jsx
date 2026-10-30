@@ -9,6 +9,7 @@ import { initials } from '@/utils/formatUtils';
 import { componentTokens } from '@/theme';
 import { REPORT_SINGLE_NAV } from './shellNav';
 import { DashboardNav } from './DashboardNav';
+import { GhgSetupNav } from './GhgSetupNav';
 import { ROUTES } from '@/constants/routes';
 import ingeneroLogo from '@/assets/brand/ingenero-logo.png';
 
@@ -18,9 +19,12 @@ const Sidebar = () => {
   const isCollapsed = useSelector(selectSidebarCollapsed);
   const { user } = useAuth();
   // The nav is chosen by route group, not by an Angular-style sessionStorage flag (B.21):
-  // /dashboard/* gets Monitor/Target Setting/Edit-Enter Data; everything else the report links.
+  // /dashboard/* gets Monitor/Target Setting/Edit-Enter Data; /GHG_setup/* gets the setup tabs;
+  // everything else the report links. (react-router matches paths case-insensitively, so the
+  // prefix check is too.)
   const { pathname } = useLocation();
   const inDashboardGroup = pathname.startsWith(ROUTES.DASHBOARD);
+  const inGhgSetupGroup = pathname.toLowerCase().startsWith(ROUTES.GHG_SETUP.toLowerCase());
 
   return (
     <Box
@@ -102,6 +106,8 @@ const Sidebar = () => {
         >
           {inDashboardGroup ? (
             <DashboardNav />
+          ) : inGhgSetupGroup ? (
+            <GhgSetupNav />
           ) : (
             REPORT_SINGLE_NAV.map(({ label, to, icon: Icon }) => (
               <Box

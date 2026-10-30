@@ -29,6 +29,10 @@ const EditEnterDataPage = lazy(() => import('@/pages/dashboard/edit/EditEnterDat
 // eslint-disable-next-line react-refresh/only-export-components
 const TargetSettingPage = lazy(() => import('@/pages/dashboard/target/TargetSettingPage'));
 // eslint-disable-next-line react-refresh/only-export-components
+const GhgSetupPage = lazy(() => import('@/pages/ghgSetup/setup/SetupPage'));
+// eslint-disable-next-line react-refresh/only-export-components
+const ScopeOnePage = lazy(() => import('@/pages/ghgSetup/scopeOne/ScopeOnePage'));
+// eslint-disable-next-line react-refresh/only-export-components
 const EquipmentEmissionPage = lazy(
   () => import('@/pages/dashboard/emission/EquipmentEmissionPage')
 );
@@ -78,8 +82,8 @@ const router = createBrowserRouter([
         element: <DashboardLayout />,
         children: [
           // /dashboard itself has no page — it lands on the emission dashboard (also the
-          // post-login redirect target). Angular's /dashboard is GHG Setup, which will live at
-          // /setup in React; see docs/EMISSION_DASHBOARD_ANALYSIS.md Q1.
+          // post-login redirect target). Angular's /dashboard is GHG Setup, which lives under
+          // /GHG_setup in React; see docs/EMISSION_DASHBOARD_ANALYSIS.md Q1 and docs/GHG_setup/.
           {
             path: ROUTES.DASHBOARD,
             element: <Navigate to={ROUTES.DASHBOARD_EMISSION} replace />,
@@ -88,6 +92,11 @@ const router = createBrowserRouter([
           { path: ROUTES.DASHBOARD_EMISSION_EQUIPMENT, element: wrap(EquipmentEmissionPage) },
           { path: ROUTES.DASHBOARD_TARGET_SETTING, element: wrap(TargetSettingPage) },
           { path: ROUTES.DASHBOARD_EDIT_ENTER_DATA, element: wrap(EditEnterDataPage) },
+          // GHG Setup group: /GHG_setup lands on its default tab, Setup. The other tabs of the group
+          // (org-setup, master-data, scope 1/2, customize) are added here as they are ported.
+          { path: ROUTES.GHG_SETUP, element: <Navigate to={ROUTES.GHG_SETUP_SETUP} replace /> },
+          { path: ROUTES.GHG_SETUP_SETUP, element: wrap(GhgSetupPage) },
+          { path: ROUTES.GHG_SETUP_SCOPE_ONE, element: wrap(ScopeOnePage) },
           { path: ROUTES.REPORT_REPORT, element: wrap(AnnualReportPage) },
           { path: ROUTES.REPORT_MONTHLY_SUMMARY, element: wrap(MonthlySummaryPage) },
           // Add more protected routes here as features grow

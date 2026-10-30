@@ -4,6 +4,7 @@ import themeReducer from './slices/themeSlice';
 import sidebarReducer from './slices/sidebarSlice';
 import notificationReducer from './slices/notificationSlice';
 import userPreferencesReducer from './slices/userPreferencesSlice';
+import recalcReducer from './slices/recalcSlice';
 
 /**
  * Redux store — CLIENT-SIDE GLOBAL STATE ONLY.
@@ -31,6 +32,7 @@ const store = configureStore({
     sidebar: sidebarReducer,
     notifications: notificationReducer,
     userPreferences: userPreferencesReducer,
+    recalc: recalcReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

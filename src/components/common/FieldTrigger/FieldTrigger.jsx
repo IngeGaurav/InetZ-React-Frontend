@@ -14,9 +14,11 @@ const labelSx = { fontFamily: t.font.body, fontSize: 11, fontWeight: 600, color:
 
 const FieldTrigger = ({ label, width, open, onClick, children, compact = false }) => (
   <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px', width }}>
-    <Typography component="label" sx={labelSx}>
-      {label}
-    </Typography>
+    {label && (
+      <Typography component="label" sx={labelSx}>
+        {label}
+      </Typography>
+    )}
     <ButtonBase
       onClick={onClick}
       sx={{

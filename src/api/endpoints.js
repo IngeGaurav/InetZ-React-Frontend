@@ -40,6 +40,12 @@ export const endpoints = {
     dropdown: '/general/dropdown', // ?type=&tabName=
     organisation: '/general/organisation',
     orgChart: '/general/orgChart',
+    // GHG Setup → Scope 1 (docs/GHG_setup/SCOPE_ONE_ANALYSIS.md A.3)
+    masterTags: '/general/masterTags', // historian tag list → [{ id, name }]
+    blendingValues: '/general/blendingValues', // GET all / POST one { bioBlending, ethanolBlending, siteId, plantId }
+    template: '/general/template', // ?name=Mobile|Pocess|Fugitive → .xlsx (key spelled "Pocess" by the backend)
+    runDate: '/general/getRunDate', // last calculation run date (default for the date pickers)
+    completeSetup: '/general/completeSetup', // ?date=YYYY-MM-DD — DELETES history from that date and recalculates
   },
 
   emissions: {
@@ -48,6 +54,12 @@ export const endpoints = {
     // Edit/Enter Data (/dashboard/edit-enter-data) — see docs/EDIT_ENTER_DATA_ANALYSIS.md A.3.
     getEditDetails: '/emissions/getEditDetails', // ?timestamp=YYYY-MM-DD&site=&plant=
     postEditDetails: '/emissions/postEditDetails', // POST: the only write
+    // Scope 1 emission rows (docs/GHG_setup/SCOPE_ONE_ANALYSIS.md A.3)
+    list: (type, siteId) => `/emissions/${type}/${siteId}`, // type: stationary|mobile|process|fugitive|production
+    save: '/emissions', // POST one row; `type` in the body selects the table
+    remove: (id, type) => `/emissions/${id}/${type}`, // DELETE
+    customFuelList: '/emissions/customFuelList',
+    upload: (type, siteId) => `/emissions/upload${type}/${siteId}`, // type: Mobile|Process|Fugitive, multipart
   },
 
   // Target Setting (/dashboard/target-setting) — see docs/TARGET_SETTING_ANALYSIS.md A.3.

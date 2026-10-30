@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { RecalculatePrompt } from '@/components/common/RecalculatePrompt/RecalculatePrompt';
 import { componentTokens } from '@/theme';
 
 const t = componentTokens;
@@ -38,6 +39,7 @@ const DashboardLayout = () => {
           <Outlet />
         </Box>
       </Box>
+      <RecalculatePrompt />
     </Box>
   );
 };

@@ -11,9 +11,16 @@ export const ROUTES = {
   // App root — '/' redirects to the landing page (Angular's /landing-page), the home after login.
   HOME: '/',
   LANDING: '/landing-page',
-  // Landing tiles whose pages are not built yet (they fall through to the 404 route).
-  SETUP: '/setup',
+  // Landing tile whose page is not built yet (falls through to the 404 route).
   USER_MANAGEMENT: '/user-management',
+
+  // GHG Setup group. Angular's `/dashboard` (+ `/dashboard/org-setup`, `/dashboard/customize/*`,
+  // `/dashboard/emission-scope-*`) is GHG Setup, so React gives it its own prefix — `/dashboard`
+  // here is the monitoring group. `/GHG_setup` itself redirects to the default tab, Setup.
+  // See docs/GHG_setup/README.md.
+  GHG_SETUP: '/GHG_setup',
+  GHG_SETUP_SETUP: '/GHG_setup/setup',
+  GHG_SETUP_SCOPE_ONE: '/GHG_setup/emission-scope-one', // ?siteId=&siteName=
 
   // Dashboard � Angular parks these under /report/* (they share MonitorModule with the report
   // pages); React groups them under /dashboard. See docs/EMISSION_DASHBOARD_ANALYSIS.md A.1.

@@ -3,7 +3,17 @@
 // Angular side-bar component loads when `_api.isReportPage` is true. Other Angular menu
 // variants (dashbaord.json, report.json, user.json) will be wired in as their routes land.
 import { AnnualReportIcon, MonthlySummaryIcon } from './shellIcons';
-import { GridDashboardIcon, FlagIcon, EditIcon } from '@/components/icons';
+import {
+  GridDashboardIcon,
+  FlagIcon,
+  EditIcon,
+  SettingsIcon,
+  OrganizationIcon,
+  DatabaseIcon,
+  PlantFactoryIcon,
+  ZapEnergyIcon,
+  SlidersIcon,
+} from '@/components/icons';
 import { ROUTES } from '@/constants/routes';
 
 export const REPORT_SINGLE_NAV = [
@@ -32,5 +42,49 @@ export const DASHBOARD_NAV = [
     to: ROUTES.DASHBOARD_EDIT_ENTER_DATA,
     icon: EditIcon,
     hideForRoles: ['USER'],
+  },
+];
+
+// Sidebar content for the GHG Setup group (/GHG_setup/*). Source: Angular's dashbaord.json (the
+// menu the Angular side-bar loads for `data.page === 'dashboard'`). Angular's routes map to
+// /GHG_setup/<tab> in React. Every entry's breadcrumbTitle in Angular is "GHG Inventory Setup".
+// `built: false` entries are shown dimmed and are not clickable until their page is ported
+// (docs/GHG_setup/README.md has the per-tab status); flip them as each tab lands.
+export const GHG_SETUP_NAV = [
+  { key: 'setup', label: 'Setup', to: ROUTES.GHG_SETUP_SETUP, icon: SettingsIcon, built: true },
+  {
+    key: 'org-setup',
+    label: 'Organization Setup',
+    to: `${ROUTES.GHG_SETUP}/org-setup`,
+    icon: OrganizationIcon,
+    built: false,
+  },
+  {
+    key: 'master-data',
+    label: 'Master Data',
+    to: `${ROUTES.GHG_SETUP}/master-data`,
+    icon: DatabaseIcon,
+    built: false,
+  },
+  {
+    key: 'scope-1',
+    label: 'Scope 1 Emissions',
+    to: ROUTES.GHG_SETUP_SCOPE_ONE,
+    icon: PlantFactoryIcon,
+    built: true,
+  },
+  {
+    key: 'scope-2',
+    label: 'Scope 2 Emissions',
+    to: `${ROUTES.GHG_SETUP}/emission-scope-two`,
+    icon: ZapEnergyIcon,
+    built: false,
+  },
+  {
+    key: 'customize',
+    label: 'Customize',
+    to: `${ROUTES.GHG_SETUP}/customize`,
+    icon: SlidersIcon,
+    built: false,
   },
 ];

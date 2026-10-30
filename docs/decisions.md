@@ -2,6 +2,26 @@
 
 Dated log of decisions that future sessions need to know about but that don't belong in code comments. Newest first.
 
+## 2026-10-30 — Scope 1 Emissions ported (`/GHG_setup/emission-scope-one`); recalculate-on-leave prompt made a shared piece
+
+**What changed:** Angular's `#/dashboard/emission-scope-one` (five tabs: Stationary, Mobile, Process, Fugitive, Production; per-site/plant tables with inline row editing, tag / custom-fuel / equipment dialogs, Excel upload for Mobile/Process/Fugitive, Mobile blending %) is implemented at `/GHG_setup/emission-scope-one`. By instruction the **site selector moved from the sidebar sub-menu into the page title row**; sites the user cannot write to are greyed out (new `Dropdown` props `isOptionDisabled` / `searchable`), the first accessible site is the default and the choice is kept in the URL. Tables are plain themed tables, not DataGrid (row-level edit mode with pop-up editors, merged grouped header on Fugitive). New shared components: `InfoTip`, `ConfirmDialog`, `RecalculatePrompt`.
+
+**Recalculate prompt (GS-1 closed):** `recalcSlice` + a layout-level `<RecalculatePrompt />`; saves/deletes call `markChangesDetected()`, leaving the page calls `requestRecalcPrompt()`. `general/completeSetup` DELETES history from the chosen date and recalculates, so the date is always sent explicitly.
+
+**Findings worth knowing** (full list in `docs/GHG_setup/SCOPE_ONE_ANALYSIS.md`): the backend evaluates the user-supplied tag `expression` as JavaScript; writes are reported as success even when they failed; `GET emissions/{type}/{siteId}` writes blending rows and compares boxed `Integer`s with `==` (plants vanish for site ids >= 128); `getDropdown` hard-codes the IPCC database; Fugitive's numeric cells are read-only in Angular and its "Existing Equipment" header is mislabelled.
+
+**How to apply:** Scope 2 and later tabs should reuse `EmissionTable` / `useEmissionTab` / the dialogs and the title-row site filter pattern.
+
+## 2026-10-30 — GHG Setup gets its own route group `/GHG_setup/*`; Setup tab ported as `/GHG_setup/setup`
+
+**What changed:** Angular's `#/dashboard` (+ `org-setup`, `customize/*`, `emission-scope-one/two`) is GHG Setup. React keeps `/dashboard/*` for monitoring (see the 2026-10-07 entry, which had pencilled in `/setup`), so GHG Setup now lives under **`/GHG_setup`**, as instructed. `/GHG_setup` redirects to `/GHG_setup/setup`; the landing tile points there; `ROUTES.SETUP` was removed. The sidebar shows the group's six tabs (Angular `dashbaord.json`); unbuilt ones are dimmed/inert rather than linking to the 404 page.
+
+**Setup tab** (`src/pages/ghgSetup/setup/`) is an exact port of `OrganizationFormComponent` (edit the single organisation row via `GET/POST general/organisation`). Deviations are limited to: success only when the response body says so, address-dialog Cancel really cancels, the form is withheld if its data fails to load (prevents a duplicate-organisation insert), defensive address parsing, spinner while loading, double-submit guard. **Not ported:** the "recalculate?" prompt Angular shows on leaving the page after an Equity Share change (open item GS-1 — it is cross-cutting and should be built once for all GHG Setup tabs). Backend findings (swallowed update errors, SQL injection in `general/dropdown`, equity share silently treated as 100 % when it is not an integer, no authorisation) are logged as `GS-BE-*` in the analysis doc.
+
+**Docs:** all GHG Setup documents are in `docs/GHG_setup/` (README = index/route map; one `*_ANALYSIS.md` per tab).
+
+**How to apply:** when porting the next GHG Setup tab, add its route in `src/routes/index.jsx` next to the Setup one, flip its `built` flag in `GHG_SETUP_NAV`, create `src/pages/ghgSetup/<tab>/`, and add `docs/GHG_setup/<TAB>_ANALYSIS.md` + a row in the README table.
+
 ## 2026-10-19 — Landing page (Angular `/landing-page`) is now the app home; ThemePreview no longer routed
 
 **What changed:** `/` now redirects to `/landing-page` (protected; unauthenticated visitors go on to `/login`).

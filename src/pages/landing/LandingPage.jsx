@@ -27,8 +27,8 @@ const NAV_HEIGHT = 48;
 
 // Angular's `dashboardLink`, with its role rules (`show`) evaluated from the logged-in user instead
 // of sessionStorage('rl'). Routes follow the React naming (/report/emission-dashboard →
-// /dashboard/emission-dashboard; GHG Setup → /setup; User Setup → /user-management — the last two
-// pages are not built yet, so those tiles land on the 404 route for now).
+// /dashboard/emission-dashboard; GHG Setup → /GHG_setup/setup; User Setup → /user-management —
+// the User Setup page is not built yet, so that tile lands on the 404 route for now).
 const TILES = [
   { name: 'Dashboard', route: ROUTES.DASHBOARD_EMISSION, icon: homeIcon, show: () => true },
   {
@@ -37,7 +37,12 @@ const TILES = [
     icon: reportIcon,
     show: (role) => role !== 'USER',
   },
-  { name: 'GHG Setup', route: ROUTES.SETUP, icon: ghgIcon, show: (role) => role !== 'USER' },
+  {
+    name: 'GHG Setup',
+    route: ROUTES.GHG_SETUP_SETUP,
+    icon: ghgIcon,
+    show: (role) => role !== 'USER',
+  },
   {
     name: 'User Setup',
     route: ROUTES.USER_MANAGEMENT,

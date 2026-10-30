@@ -91,6 +91,20 @@ export const queryKeys = {
     plants: (siteId) => ['edit-enter-data', 'plants', siteId],
   },
 
+  // GHG Setup group (/GHG_setup/*) — see docs/GHG_setup/
+  ghgSetup: {
+    organisation: () => ['ghg-setup', 'organisation'],
+    dropdown: (type) => ['ghg-setup', 'dropdown', type],
+    // Scope 1 (docs/GHG_setup/SCOPE_ONE_ANALYSIS.md)
+    emissions: (type, siteId) => ['ghg-setup', 'emissions', type, siteId],
+    emissionsAll: () => ['ghg-setup', 'emissions'],
+    tabDropdown: (tab, type) => ['ghg-setup', 'tab-dropdown', tab, type ?? ''],
+    masterTags: () => ['ghg-setup', 'master-tags'],
+    customFuels: () => ['ghg-setup', 'custom-fuels'],
+    blending: () => ['ghg-setup', 'blending'],
+    runDate: () => ['ghg-setup', 'run-date'],
+  },
+
   // Generic paginated list helper
   paginatedList: (entity, params) => [entity, 'list', params],
 };
