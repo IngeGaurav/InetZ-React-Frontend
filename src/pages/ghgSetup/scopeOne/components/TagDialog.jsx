@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -14,7 +14,7 @@ import { C, noto } from '@/pages/dashboard/emission/emissionTheme';
 import { emissionsService } from '@/services/emissionsService';
 import { queryKeys } from '@/constants/queryKeys';
 import { componentTokens } from '@/theme';
-import { DialogHeader } from './DialogHeader';
+import { DialogHeader } from '@/components/common/DialogHeader/DialogHeader';
 import { SelectCell } from './cells';
 import { parseTags } from '../scopeOneData';
 
@@ -67,14 +67,25 @@ const IconBtn = ({ title, onClick, children }) => (
  * block): one or more historian tags picked from `general/masterTags`, plus an optional
  * "Unit Operation on tag" expression (e.g. `1+2`) that combines them. Mount it only while open
  * (it seeds its state from the row when mounted). `onSubmit({ tags, expression })`.
+ * `showEnthalpy` (Scope 2 steam) adds Angular's helper block: steam temperature + pressure ->
+ * `general/calculateEnthalpy` -> enthalpy in kcal/kg, ready to copy into the expression.
  */
-export const TagDialog = ({ tag, expression, onClose, onSubmit }) => {
+export const TagDialog = ({ tag, expression, showEnthalpy = false, onClose, onSubmit }) => {
   const [tags, setTags] = useState(() => {
     const parsed = parseTags(tag);
     return parsed.length ? parsed : [{ name: '', uom: '' }];
   });
   const [expr, setExpr] = useState(expression ?? '');
   const [error, setError] = useState('');
+  const [temperature, setTemperature] = useState('');
+  const [pressure, setPressure] = useState('');
+  const [enthalpy, setEnthalpy] = useState(null);
+
+  const enthalpyMutation = useMutation({
+    mutationFn: () => emissionsService.calculateEnthalpy(temperature, pressure),
+    onSuccess: (value) => setEnthalpy(Number(value)),
+    onError: () => toast.error('Could not calculate the enthalpy.'),
+  });
 
   const tagsQ = useQuery({
     queryKey: queryKeys.ghgSetup.masterTags(),
@@ -106,9 +117,61 @@ export const TagDialog = ({ tag, expression, onClose, onSubmit }) => {
       <DialogHeader
         icon={<TagIcon size={17} />}
         title="Enter Tag Name"
-        subtitle="Enter single or multiple tags"
+        subtitle={
+          showEnthalpy
+            ? 'Enter single or multiple tags along with steam condition'
+            : 'Enter single or multiple tags'
+        }
       />
       <DialogContent sx={{ p: '18px 24px 6px !important' }}>
+        {showEnthalpy && (
+          <Box
+            sx={{
+              mb: '16px',
+              p: '12px 14px',
+              bgcolor: t.surface.sunken,
+              border: `1px solid ${t.border.divider}`,
+              borderRadius: '10px',
+            }}
+          >
+            <Typography sx={label}>Enter steam condition</Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <TextField
+                type="number"
+                label="Steam Temperature: °C"
+                value={temperature}
+                placeholder="Enter Steam Temperature"
+                onChange={(e) => setTemperature(e.target.value)}
+              />
+              <TextField
+                type="number"
+                label="Steam Pressure: kg/cm2g"
+                value={pressure}
+                placeholder="Enter Steam Pressure"
+                onChange={(e) => setPressure(e.target.value)}
+              />
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px', mt: '10px' }}>
+              <Button
+                type="button"
+                size="small"
+                variant="outlined"
+                disabled={temperature === '' || pressure === '' || enthalpyMutation.isPending}
+                onClick={() => enthalpyMutation.mutate()}
+              >
+                {enthalpyMutation.isPending ? 'Calculating…' : 'Calculate Enthalpy'}
+              </Button>
+              <Typography sx={{ fontFamily: noto, fontSize: 12.5, color: C.body }}>
+                Enthalpy (kcal/kg): <b>{enthalpy === null ? '-' : enthalpy.toFixed(6)}</b>
+              </Typography>
+              {enthalpy !== null && (
+                <IconBtn title="Copy enthalpy" onClick={() => copyText(enthalpy.toFixed(6))}>
+                  <CopyIcon size={15} />
+                </IconBtn>
+              )}
+            </Box>
+          </Box>
+        )}
         <Typography sx={label}>Tag Name</Typography>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {tags.map((x, i) => (

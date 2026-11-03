@@ -5,7 +5,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import TextField from '@mui/material/TextField';
 import { EditIcon } from '@/components/icons';
-import { DialogHeader } from './DialogHeader';
+import { DialogHeader } from '@/components/common/DialogHeader/DialogHeader';
 
 /**
  * Single-name dialog — port of Angular's CustomFuelDialogComponent, used for "Custom Equipment

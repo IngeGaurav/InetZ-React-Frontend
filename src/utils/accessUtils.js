@@ -14,5 +14,8 @@ export const isWriteAccess = (user, siteId) => {
   return !!(user?.userSiteAccessDetails ?? []).find((s) => s.id === Number(siteId) && s.access);
 };
 
+/** Angular's `hasUserManagemtnAccess()`: only SUPER_ADMIN (User Setup, change log, database upload). */
+export const hasUserManagementAccess = (user) => user?.role === 'SUPER_ADMIN';
+
 /** Angular hides "Edit/Enter Data" for the USER role (EmissionApiService.hasDashboardAccess). */
 export const hasDashboardAccess = (user) => user?.role !== 'USER';

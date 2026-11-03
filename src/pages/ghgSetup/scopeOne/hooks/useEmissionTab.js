@@ -34,7 +34,7 @@ const toPayload = (row) =>
  *
  * @param type        'stationary' | 'mobile' | 'process' | 'fugitive' | 'production'
  * @param siteId      site being edited (the tab is remounted per site, so this is stable)
- * @param template    () => blank row for "Add"
+ * @param template    (tableIndex, tables) => blank row for "Add" (Scope 2 copies defaults from the site table)
  * @param isValidRow  (row) => boolean — the tab's "required fields" rule
  * @param normalize   (payload) => payload — per-tab tweak just before POST (mobile stringifies ids)
  * @param onLoaded    (data) => void — called with each fresh server response
@@ -83,7 +83,7 @@ export function useEmissionTab({ type, siteId, template, isValidRow, normalize, 
     update((prev) =>
       prev.map((t, i) =>
         i === ti
-          ? { ...t, rows: [{ ...template(), _key: nextKey(), isEditing: true }, ...t.rows] }
+          ? { ...t, rows: [{ ...template(i, prev), _key: nextKey(), isEditing: true }, ...t.rows] }
           : t
       )
     );

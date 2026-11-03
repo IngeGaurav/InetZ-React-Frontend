@@ -44,7 +44,12 @@ export const endpoints = {
     masterTags: '/general/masterTags', // historian tag list → [{ id, name }]
     blendingValues: '/general/blendingValues', // GET all / POST one { bioBlending, ethanolBlending, siteId, plantId }
     template: '/general/template', // ?name=Mobile|Pocess|Fugitive → .xlsx (key spelled "Pocess" by the backend)
-    runDate: '/general/getRunDate', // last calculation run date (default for the date pickers)
+    runDate: '/general/getRunDate', // NOT the last run: the backend returns 1 Jan of the organisation's baseline year (default for the date pickers)
+    countryState: '/general/countryState', // grid / state emission-factor rows [{ country, state, co2… }]
+    enthalpy: '/general/calculateEnthalpy', // ?temperature=&pressure= → kcal/kg (steam tag dialog)
+    runDetails: '/general/getRunDetails', // status 200 = a calculation run exists, 400 = none yet
+    helpPdf: '/general/help-pdf', // the Help Manual (application/pdf)
+    changeLog: '/general/changeLog', // audit-log workbook (.xlsx) - SUPER_ADMIN menu item
     completeSetup: '/general/completeSetup', // ?date=YYYY-MM-DD — DELETES history from that date and recalculates
   },
 
@@ -61,6 +66,14 @@ export const endpoints = {
     customFuelList: '/emissions/customFuelList',
     upload: (type, siteId) => `/emissions/upload${type}/${siteId}`, // type: Mobile|Process|Fugitive, multipart
   },
+
+  // Top bar -> Help menu -> Update Database (docs/TOPBAR_ANALYSIS.md A.3)
+  database: {
+    upload: '/database/upload', // multipart: file + database key; upserts that database's factors
+  },
+
+  // GHG Setup -> Customize (docs/GHG_setup/CUSTOMIZE_ANALYSIS.md A.3)
+  customise: '/customise', // GET rows of the user's sites / POST all rows (custom factors)
 
   // Target Setting (/dashboard/target-setting) — see docs/TARGET_SETTING_ANALYSIS.md A.3.
   target: {

@@ -103,6 +103,10 @@ export const queryKeys = {
     customFuels: () => ['ghg-setup', 'custom-fuels'],
     blending: () => ['ghg-setup', 'blending'],
     runDate: () => ['ghg-setup', 'run-date'],
+    countryStates: () => ['ghg-setup', 'country-states'],
+    customise: () => ['ghg-setup', 'customise'],
+    runDetails: () => ['ghg-setup', 'run-details'],
+    progress: () => ['ghg-setup', 'progress'],
   },
 
   // Generic paginated list helper

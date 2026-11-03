@@ -2,6 +2,30 @@
 
 Dated log of decisions that future sessions need to know about but that don't belong in code comments. Newest first.
 
+## 2026-11-05 — Top bar: Help menu implemented, Messages icon replaced by Home
+
+**What changed:** the "?" button in the dashboard-layout header now opens a click menu (Angular opened a hover panel): **Help Document** (everyone) shows the manual from `GET general/help-pdf` in a viewer dialog (loading / error + Retry, open in new tab, download); **Change Log Summary** and **Update Database** (SUPER_ADMIN only, UI-gated as in Angular) download `general/changeLog` and upload an emission-factor workbook to `POST database/upload`. The placeholder **Messages (mail) icon was removed and a Home icon added** that goes to `/landing-page` from any dashboard-layout page. `DialogHeader` moved to `src/components/common/DialogHeader`.
+
+**Findings** (`docs/TOPBAR_ANALYSIS.md`): `database/upload` and `general/changeLog` have no role check; the database upload is a per-fuel upsert with hard-coded sheet ranges whose errors are swallowed (a half-loaded workbook still answers success), and Angular's follow-up `recalculatePopup()` is dead code, so no recalculation is offered; the backend key `DEFRA_Statioanry` is misspelled and must be sent as-is.
+
+## 2026-11-04 — Customize ported (`/GHG_setup/customize`); correction: `general/getRunDate` is the baseline-year start, not the last run
+
+**What changed:** Angular's `#/dashboard/customize` (every emission source of the user's sites with default factors, editable custom factors, Print Input / Save Data / Recalculate Emissions) is implemented at `/GHG_setup/customize`. **The three buttons in Angular sit below the fold** (table body `calc(100vh - 180px)` starting ~200 px down, buttons after it) — in React the table card fills the page height, scrolls inside, and the action bar is pinned under it. Filters moved from the header cells to a toolbar (exact match, lists follow the site); factor groups are flat single-title columns; Print builds a clean page of the visible rows.
+
+**Correction:** earlier docs and code comments (Scope 1 analysis, README GS-1, Setup analysis, `RecalculatePrompt`, `ExcelMenu`, `endpoints.js`) called `GET general/getRunDate` "the last run date". The backend returns **1 January of the organisation's baseline year** (`DecarbServiceImpl.getRunDate`), so every date picker that defaults from it starts at the baseline year and "Recalculate" by default rebuilds all history since then. Those texts were corrected; the code behaviour (use the value as given) was already right.
+
+**Findings** (`docs/GHG_setup/CUSTOMIZE_ANALYSIS.md`): `POST customise` sends the whole table, swallows per-row errors and has no site/role check; zeros are displayed as blank; saving custom factors never offers a recalculation; the GET breaks for a user with no access list.
+
+## 2026-11-03 — Scope 2 Emissions ported (`/GHG_setup/emission-scope-two`); per-site page shell shared with Scope 1; site-access list loaded from `/user/dtls`
+
+**What changed:** Angular's `#/dashboard/emission-scope-two` (Electricity and Steam tabs) is implemented at `/GHG_setup/emission-scope-two`. The page shell (site dropdown in the title row with inaccessible sites greyed out, tab strip with help tooltips, no-access state, recalculate-on-leave) was extracted from Scope 1 into `src/pages/ghgSetup/EmissionScopePage.jsx`; Scope 1 and Scope 2 are thin wrappers. Scope 2 reuses Scope 1's `EmissionTable` / `useEmissionTab` / dialogs and adds the country → grid logic, the steam Yes/No dialogs (the CH4 key is `ch2`, the name the backend reads) and the steam-enthalpy helper in the tag dialog. The market-factor columns are flat single-title columns, not a merged header.
+
+**Site access fix:** the login response carries no `userSiteAccessDetails`; `App.jsx` now loads role + access from `GET /user/dtls` once per session start / page load (before this every non-SUPER_ADMIN user looked like they had no site access). See `docs/auth-implementation.md` "Site access".
+
+**Findings worth knowing** (`docs/GHG_setup/SCOPE_TWO_ANALYSIS.md`): the electricity save concatenates country/grid into SQL and, on insert, rewrites country/grid of **all** the site's electricity rows; market (`÷1000`) vs location (`÷1 000 000`) factor units look inconsistent (needs the domain owner); steam "No" can be saved with no form and then silently fails in the calculation.
+
+**How to apply:** a future per-site GHG Setup tab = a wrapper around `EmissionScopePage` + tab components built from `EmissionTable` / `useEmissionTab`.
+
 ## 2026-10-30 — Scope 1 Emissions ported (`/GHG_setup/emission-scope-one`); recalculate-on-leave prompt made a shared piece
 
 **What changed:** Angular's `#/dashboard/emission-scope-one` (five tabs: Stationary, Mobile, Process, Fugitive, Production; per-site/plant tables with inline row editing, tag / custom-fuel / equipment dialogs, Excel upload for Mobile/Process/Fugitive, Mobile blending %) is implemented at `/GHG_setup/emission-scope-one`. By instruction the **site selector moved from the sidebar sub-menu into the page title row**; sites the user cannot write to are greyed out (new `Dropdown` props `isOptionDisabled` / `searchable`), the first accessible site is the default and the choice is kept in the URL. Tables are plain themed tables, not DataGrid (row-level edit mode with pop-up editors, merged grouped header on Fugitive). New shared components: `InfoTip`, `ConfirmDialog`, `RecalculatePrompt`.

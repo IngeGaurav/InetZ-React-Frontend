@@ -76,15 +76,15 @@ export const GHG_SETUP_NAV = [
   {
     key: 'scope-2',
     label: 'Scope 2 Emissions',
-    to: `${ROUTES.GHG_SETUP}/emission-scope-two`,
+    to: ROUTES.GHG_SETUP_SCOPE_TWO,
     icon: ZapEnergyIcon,
-    built: false,
+    built: true,
   },
   {
     key: 'customize',
     label: 'Customize',
-    to: `${ROUTES.GHG_SETUP}/customize`,
+    to: ROUTES.GHG_SETUP_CUSTOMIZE,
     icon: SlidersIcon,
-    built: false,
+    built: true,
   },
 ];

@@ -51,7 +51,7 @@ const pinRight = (scroll) =>
 // Tracks whether a scroll container overflows horizontally and whether it is scrolled to the end.
 const useHorizontalScroll = () => {
   const ref = useRef(null);
-  const [state, setState] = useState({ overflowing: false, atEnd: true });
+  const [state, setState] = useState({ overflowing: false, atEnd: true, width: 0 });
 
   useEffect(() => {
     const el = ref.current;
@@ -61,8 +61,11 @@ const useHorizontalScroll = () => {
     const measure = () => {
       const overflowing = el.scrollWidth > el.clientWidth + 1;
       const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+      const width = el.clientWidth;
       setState((prev) =>
-        prev.overflowing === overflowing && prev.atEnd === atEnd ? prev : { overflowing, atEnd }
+        prev.overflowing === overflowing && prev.atEnd === atEnd && prev.width === width
+          ? prev
+          : { overflowing, atEnd, width }
       );
     };
     measure();
@@ -200,12 +203,22 @@ export const EmissionTable = ({
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <Box
-                  component="td"
-                  colSpan={colSpan}
-                  sx={{ ...td, textAlign: 'center', color: C.faint, py: '22px' }}
-                >
-                  No data available
+                <Box component="td" colSpan={colSpan} sx={{ ...td, p: 0 }}>
+                  {/* The table can be wider than its card (it scrolls sideways); the message is
+                      pinned to the left edge at the card's width so it stays centred in what the
+                      user can SEE, not in the whole scrollable table. */}
+                  <Box
+                    sx={{
+                      position: 'sticky',
+                      left: 0,
+                      width: scroll.width || '100%',
+                      py: '22px',
+                      textAlign: 'center',
+                      color: C.faint,
+                    }}
+                  >
+                    No data available
+                  </Box>
                 </Box>
               </tr>
             )}

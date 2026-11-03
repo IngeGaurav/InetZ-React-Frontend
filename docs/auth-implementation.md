@@ -34,7 +34,9 @@ ships the new auth, this whole doc gets rewritten and most of the files below ge
   (`InactivityService`, reset on click/mousemove/keydown/scroll/touchstart, running app-wide even
   pre-login). Not ported. Add it as its own piece of work if/when the product actually wants it.
 - **No role-polling.** Angular polls `GET /user/dtls` every 9 seconds while a token exists, to
-  catch role changes without a re-login. Not ported.
+  catch role changes without a re-login. React calls it once per session start / page load only (see
+  "Site access"). The 9-second call also doubles as a heartbeat (`getRoleAndAccess` refreshes the
+  server's "last alive" time that the duplicate-session 409 check uses) — not replicated.
 - **Forgot Password page** (`ForgotPasswordPage.jsx`) is wired to the real `POST /user/forgot`
   endpoint (works), but its UI is still the old shadcn/CSS-Modules scaffold — not rebuilt in MUI.
   Only the Login page got the MUI treatment (per explicit ask). Do that rebuild in its own pass.
@@ -55,7 +57,7 @@ pointing this at a different environment).
 | `/user/logout` | DELETE | Bearer | Fire-and-forget; client clears local session regardless of the response. |
 | `/user/forgot` | POST | public | Body `{ email }`. |
 | `/user/resetnow` | POST | Bearer | Registered, unused (see above). |
-| `/user/dtls` | GET | Bearer | Returns `{ role, userSiteAccessDetails }` only — **no username/name/email**. Those only ever come back from `/user/login`. Not currently called anywhere in React (no polling — see above). |
+| `/user/dtls` | GET | Bearer | Returns `{ role, userSiteAccessDetails }` only — **no username/name/email**. Those only ever come back from `/user/login`. Called once per session start (login and every page load) from `App.jsx` to load `userSiteAccessDetails` — see "Site access" below. Not polled. |
 
 ### The login response-shape quirk (the one thing you must not get wrong)
 
@@ -133,3 +135,18 @@ Rewrite this doc alongside the change. At minimum, expect to touch:
 4. `src/hooks/useAuth.js` — the body-status-quirk workaround in `login()` should be deleted once
    the backend returns real HTTP status codes for login failures.
 5. This file.
+
+## Site access (`userSiteAccessDetails`) — added 2026-11-03
+
+**The login response does NOT contain the per-site access list**, although Angular's login component
+reads `response.data.userSiteAccessDetails` (it is always `undefined` there) and the example above
+shows it. The backend's `UserLoginResponse` has only `userName, token, id, role`. Angular gets the
+list from `GET /user/dtls` (`AppComponent` calls it at start-up and every 9 s), which returns
+`{ role, userSiteAccessDetails: [{ id, access }] }` (`null` when the user has no entries).
+
+React therefore loads it in `App.jsx` whenever a session exists (right after login and on every page
+load) and merges it into the stored user (`updateUser`), setting `accessError` if the call fails.
+`isWriteAccess(user, siteId)` (`utils/accessUtils.js`) reads that list; SUPER_ADMIN needs none. Until
+it arrives `user.userSiteAccessDetails` is `undefined`, and pages that depend on it (Scope 1) wait
+instead of concluding "no access". Before this fix every non-SUPER_ADMIN user appeared to have access
+to no site (symptom: Scope 1 said "No site access" for `admin`, who has WLCC in production).

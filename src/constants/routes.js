@@ -21,6 +21,8 @@ export const ROUTES = {
   GHG_SETUP: '/GHG_setup',
   GHG_SETUP_SETUP: '/GHG_setup/setup',
   GHG_SETUP_SCOPE_ONE: '/GHG_setup/emission-scope-one', // ?siteId=&siteName=
+  GHG_SETUP_SCOPE_TWO: '/GHG_setup/emission-scope-two', // ?siteId=&siteName=
+  GHG_SETUP_CUSTOMIZE: '/GHG_setup/customize',
 
   // Dashboard � Angular parks these under /report/* (they share MonitorModule with the report
   // pages); React groups them under /dashboard. See docs/EMISSION_DASHBOARD_ANALYSIS.md A.1.

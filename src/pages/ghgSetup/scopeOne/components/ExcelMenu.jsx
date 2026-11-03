@@ -28,7 +28,7 @@ const TEMPLATES = {
 /**
  * "Fetch Excel Data" button + menu (Fetch Excel Data / Template Download) — port of the overlay
  * panel on Angular's Mobile, Process and Fugitive tabs. Fetch asks for a date first ("Select a
- * date to upload your data", default = last run date, max today), then opens the file picker and
+ * date to upload your data", default = 1 Jan of the baseline year, max today), then opens the file picker and
  * uploads the sheet to `emissions/upload<kind>/<siteId>` with that date.
  * `kind`: 'Mobile' | 'Process' | 'Fugitive'. Hidden for sites the user cannot write to.
  */

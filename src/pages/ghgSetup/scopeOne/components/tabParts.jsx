@@ -12,13 +12,14 @@ export const filled = (v) => v !== '' && v !== null && v !== undefined;
  * `element` is the dialog to render. Submitting stores the tags as a JSON array string plus the
  * expression on the row (Angular's TagModalComponent result).
  */
-export const useTagDialog = (ctx) => {
+export const useTagDialog = (ctx, { showEnthalpy = false } = {}) => {
   const [target, setTarget] = useState(null);
   const row = target ? ctx.tables[target.ti]?.rows[target.ri] : null;
   const element = row ? (
     <TagDialog
       tag={row.tag}
       expression={row.expression}
+      showEnthalpy={showEnthalpy}
       onClose={() => setTarget(null)}
       onSubmit={({ tags, expression }) => {
         ctx.patchRow(target.ti, target.ri, { tag: JSON.stringify(tags), expression });

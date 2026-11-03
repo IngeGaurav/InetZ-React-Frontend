@@ -62,6 +62,13 @@ export const emissionsService = {
   downloadTemplate: (name) =>
     api.get(endpoints.general.template, { name }, { responseType: 'blob' }),
 
+  // [{ country: <country name>, state: <grid name>, co2, ch4, n2o, co2e }] - the grids a country offers
+  getCountryStates: () => api.get(endpoints.general.countryState).then(unwrapResponseModel),
+
+  // Steam enthalpy in kcal/kg for a temperature (°C) and pressure (kg/cm²g).
+  calculateEnthalpy: (temperature, pressure) =>
+    api.get(endpoints.general.enthalpy, { temperature, pressure }).then(unwrapResponseModel),
+
   getRunDate: () => api.get(endpoints.general.runDate).then(unwrapResponseModel),
 
   // Destructive: deletes calculation history / raw data / outputs from `date` and recalculates.

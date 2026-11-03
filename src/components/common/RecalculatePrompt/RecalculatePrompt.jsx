@@ -14,7 +14,7 @@ const toYmd = (d) =>
 /**
  * "Configuration changes have been detected. Would you like to recalculate?" — port of Angular's
  * EmissionApiService.recalculatePopup() + ConfirmationDialogComponent (message + date picker,
- * default = the last run date, max = today). "Yes" calls `general/completeSetup?date=` which
+ * default = 1 Jan of the baseline year, max = today). "Yes" calls `general/completeSetup?date=` which
  * DELETES calculation history / raw data / outputs from that date and recalculates — so the date
  * is always sent explicitly (Angular sends `date=undefined` when its dialog was never opened;
  * docs/GHG_setup/SETUP_ANALYSIS.md B.3). Mount once, in the layout.
@@ -31,7 +31,8 @@ export const RecalculatePrompt = () => {
     staleTime: 0,
   });
 
-  // Seed the picker with the last run date whenever it arrives for an open prompt. (Derived state
+  // Seed the picker with the default date whenever it arrives for an open prompt (the endpoint
+  // is called getRunDate but returns 1 Jan of the organisation's baseline year). (Derived state
   // while rendering, not an effect: the date is a function of the fetched run date until edited.)
   const [seededFrom, setSeededFrom] = useState(null);
   if (open && runDateQ.data && seededFrom !== runDateQ.data) {
@@ -40,7 +41,7 @@ export const RecalculatePrompt = () => {
     setDate(Number.isNaN(d.getTime()) ? '' : toYmd(d));
   }
   if (!open && seededFrom !== null) {
-    setSeededFrom(null); // the next opening starts from the run date again
+    setSeededFrom(null); // the next opening starts from the default date again
   }
 
   const mutation = useMutation({

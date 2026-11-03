@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { MenuIcon, HelpIcon, MailIcon, LogoutIcon } from '@/components/icons';
+import { MenuIcon, HomeIcon, LogoutIcon } from '@/components/icons';
 import { toggleSidebar } from '@/redux/slices/sidebarSlice';
 import { useAuth } from '@/hooks/useAuth';
+import { ROUTES } from '@/constants/routes';
 import { componentTokens } from '@/theme';
+import { HelpMenu } from './help/HelpMenu';
 import inetzLogo from '@/assets/brand/inetz-logo.png';
 
 const t = componentTokens;
@@ -33,6 +36,7 @@ const iconBtnSx = {
 
 const Header = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { logout } = useAuth();
   const [updatedAt] = useState(() => formatUpdatedAt(new Date()));
 
@@ -86,11 +90,17 @@ const Header = () => {
         <Box sx={{ width: '1px', height: '20px', background: 'rgba(102,102,102,0.35)' }} />
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Box component="button" title="Help" sx={{ ...iconBtnSx, width: 30, height: 30 }}>
-            <HelpIcon size={17} />
-          </Box>
-          <Box component="button" title="Messages" sx={{ ...iconBtnSx, width: 30, height: 30 }}>
-            <MailIcon size={17} />
+          <HelpMenu buttonSx={{ ...iconBtnSx, width: 30, height: 30 }} />
+          {/* Home: back to the landing page from anywhere (Angular's nav-bar "Home" icon). */}
+          <Box
+            component="button"
+            type="button"
+            title="Home"
+            aria-label="Home"
+            onClick={() => navigate(ROUTES.LANDING)}
+            sx={{ ...iconBtnSx, width: 30, height: 30 }}
+          >
+            <HomeIcon size={17} />
           </Box>
           <Box
             component="button"

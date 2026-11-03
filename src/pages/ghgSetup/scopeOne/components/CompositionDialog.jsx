@@ -14,7 +14,7 @@ import { C, noto } from '@/pages/dashboard/emission/emissionTheme';
 import { emissionsService } from '@/services/emissionsService';
 import { queryKeys } from '@/constants/queryKeys';
 import { componentTokens } from '@/theme';
-import { DialogHeader } from './DialogHeader';
+import { DialogHeader } from '@/components/common/DialogHeader/DialogHeader';
 import { SelectCell } from './cells';
 import { nameOf } from './cellUtils';
 import { FUEL_COMPONENTS } from '../scopeOneData';

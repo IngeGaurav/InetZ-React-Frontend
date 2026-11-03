@@ -33,6 +33,10 @@ const GhgSetupPage = lazy(() => import('@/pages/ghgSetup/setup/SetupPage'));
 // eslint-disable-next-line react-refresh/only-export-components
 const ScopeOnePage = lazy(() => import('@/pages/ghgSetup/scopeOne/ScopeOnePage'));
 // eslint-disable-next-line react-refresh/only-export-components
+const ScopeTwoPage = lazy(() => import('@/pages/ghgSetup/scopeTwo/ScopeTwoPage'));
+// eslint-disable-next-line react-refresh/only-export-components
+const CustomizePage = lazy(() => import('@/pages/ghgSetup/customize/CustomizePage'));
+// eslint-disable-next-line react-refresh/only-export-components
 const EquipmentEmissionPage = lazy(
   () => import('@/pages/dashboard/emission/EquipmentEmissionPage')
 );
@@ -97,6 +101,8 @@ const router = createBrowserRouter([
           { path: ROUTES.GHG_SETUP, element: <Navigate to={ROUTES.GHG_SETUP_SETUP} replace /> },
           { path: ROUTES.GHG_SETUP_SETUP, element: wrap(GhgSetupPage) },
           { path: ROUTES.GHG_SETUP_SCOPE_ONE, element: wrap(ScopeOnePage) },
+          { path: ROUTES.GHG_SETUP_SCOPE_TWO, element: wrap(ScopeTwoPage) },
+          { path: ROUTES.GHG_SETUP_CUSTOMIZE, element: wrap(CustomizePage) },
           { path: ROUTES.REPORT_REPORT, element: wrap(AnnualReportPage) },
           { path: ROUTES.REPORT_MONTHLY_SUMMARY, element: wrap(MonthlySummaryPage) },
           // Add more protected routes here as features grow
