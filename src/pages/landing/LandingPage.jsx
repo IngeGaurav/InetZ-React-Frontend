@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { selectCurrentUser } from '@/redux/slices/authSlice';
 import { ROUTES } from '@/constants/routes';
 import { componentTokens } from '@/theme';
+import { GaugeIcon } from '@/components/icons';
 import inetzLogo from '@/assets/brand/inetz-logo.png';
 import background from '@/assets/landing/background.png';
 import logoutUser from '@/assets/landing/logout-user.png';
@@ -48,6 +49,14 @@ const TILES = [
     route: ROUTES.USER_MANAGEMENT,
     icon: userIcon,
     show: (role) => role !== 'USER' && role !== 'ADMIN',
+  },
+  // Not in Angular's tile set — new (PROJECT_DOCUMENTATION.md). Uses an SVG icon component instead
+  // of a PNG since there's no design asset for it; TILES rendering below branches on that.
+  {
+    name: 'Equipment Benchmarking',
+    route: ROUTES.DASHBOARD_EQUIPMENT_BENCHMARKING,
+    icon: GaugeIcon,
+    show: (role) => role !== 'USER',
   },
 ];
 
@@ -234,12 +243,25 @@ const LandingPage = () => {
                   }}
                 >
                   <Box sx={{ height: 45, width: 45, flex: 'none' }}>
-                    <Box
-                      component="img"
-                      src={tile.icon}
-                      alt=""
-                      sx={iconSx(i, tile.icon === homeIcon)}
-                    />
+                    {typeof tile.icon !== 'string' ? (
+                      <Box
+                        sx={{
+                          ...iconSx(i, false),
+                          display: 'grid',
+                          placeItems: 'center',
+                          color: '#FFF',
+                        }}
+                      >
+                        <tile.icon size={28} />
+                      </Box>
+                    ) : (
+                      <Box
+                        component="img"
+                        src={tile.icon}
+                        alt=""
+                        sx={iconSx(i, tile.icon === homeIcon)}
+                      />
+                    )}
                   </Box>
                   <Typography
                     sx={{

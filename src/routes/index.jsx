@@ -29,6 +29,10 @@ const EditEnterDataPage = lazy(() => import('@/pages/dashboard/edit/EditEnterDat
 // eslint-disable-next-line react-refresh/only-export-components
 const TargetSettingPage = lazy(() => import('@/pages/dashboard/target/TargetSettingPage'));
 // eslint-disable-next-line react-refresh/only-export-components
+const EquipmentBenchmarkingPage = lazy(
+  () => import('@/pages/dashboard/benchmarking/EquipmentBenchmarkingPage')
+);
+// eslint-disable-next-line react-refresh/only-export-components
 const GhgSetupPage = lazy(() => import('@/pages/ghgSetup/setup/SetupPage'));
 // eslint-disable-next-line react-refresh/only-export-components
 const ScopeOnePage = lazy(() => import('@/pages/ghgSetup/scopeOne/ScopeOnePage'));
@@ -96,6 +100,10 @@ const router = createBrowserRouter([
           { path: ROUTES.DASHBOARD_EMISSION_EQUIPMENT, element: wrap(EquipmentEmissionPage) },
           { path: ROUTES.DASHBOARD_TARGET_SETTING, element: wrap(TargetSettingPage) },
           { path: ROUTES.DASHBOARD_EDIT_ENTER_DATA, element: wrap(EditEnterDataPage) },
+          {
+            path: ROUTES.DASHBOARD_EQUIPMENT_BENCHMARKING,
+            element: wrap(EquipmentBenchmarkingPage),
+          },
           // GHG Setup group: /GHG_setup lands on its default tab, Setup. The other tabs of the group
           // (org-setup, master-data, scope 1/2, customize) are added here as they are ported.
           { path: ROUTES.GHG_SETUP, element: <Navigate to={ROUTES.GHG_SETUP_SETUP} replace /> },

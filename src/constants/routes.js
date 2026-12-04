@@ -33,6 +33,8 @@ export const ROUTES = {
   // Sidebar links only for now � pages not built yet (fall through to the 404 route).
   DASHBOARD_TARGET_SETTING: '/dashboard/target-setting',
   DASHBOARD_EDIT_ENTER_DATA: '/dashboard/edit-enter-data',
+  // Equipment Benchmarking & Optimization — see docs/EQUIPMENT_BENCHMARKING_ANALYSIS.md.
+  DASHBOARD_EQUIPMENT_BENCHMARKING: '/dashboard/equipment-benchmarking',
 
   // Report
   REPORT_REPORT: '/report/report',

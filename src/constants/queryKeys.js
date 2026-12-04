@@ -109,6 +109,12 @@ export const queryKeys = {
     progress: () => ['ghg-setup', 'progress'],
   },
 
+  // Equipment Benchmarking route (/dashboard/equipment-benchmarking) — see
+  // docs/EQUIPMENT_BENCHMARKING_ANALYSIS.md
+  benchmarking: {
+    workbook: () => ['benchmarking', 'workbook'],
+  },
+
   // Generic paginated list helper
   paginatedList: (entity, params) => [entity, 'list', params],
 };

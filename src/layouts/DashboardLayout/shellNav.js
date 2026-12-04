@@ -13,6 +13,7 @@ import {
   PlantFactoryIcon,
   ZapEnergyIcon,
   SlidersIcon,
+  GaugeIcon,
 } from '@/components/icons';
 import { ROUTES } from '@/constants/routes';
 
@@ -42,6 +43,12 @@ export const DASHBOARD_NAV = [
     to: ROUTES.DASHBOARD_EDIT_ENTER_DATA,
     icon: EditIcon,
     hideForRoles: ['USER'],
+  },
+  {
+    key: 'equipment-benchmarking',
+    label: 'Equipment Benchmarking',
+    to: ROUTES.DASHBOARD_EQUIPMENT_BENCHMARKING,
+    icon: GaugeIcon,
   },
 ];
 

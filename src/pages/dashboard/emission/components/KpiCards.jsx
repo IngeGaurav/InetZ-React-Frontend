@@ -196,15 +196,27 @@ export const PeriodCard = ({ month, today }) => {
       sx={{
         ...cardSx,
         p: '12px 15px',
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        alignItems: 'center',
-        gap: '12px',
-        [compact]: { p: '10px 11px', gap: '8px' },
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        [compact]: { p: '10px 11px', gap: '6px' },
       }}
     >
-      {cell('This month', month)}
-      {cell('Today', today, true)}
+      <Typography sx={{ fontFamily: noto, fontSize: 11.5, fontWeight: 700, color: C.subtle }}>
+        CO₂ Emissions
+      </Typography>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          alignItems: 'center',
+          gap: '12px',
+          [compact]: { gap: '8px' },
+        }}
+      >
+        {cell('This month', month)}
+        {cell('Today', today, true)}
+      </Box>
     </Box>
   );
 };
