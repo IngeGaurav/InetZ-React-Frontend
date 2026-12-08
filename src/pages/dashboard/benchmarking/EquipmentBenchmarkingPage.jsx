@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -13,8 +14,7 @@ import { KpiStep } from './components/KpiStep';
 import { LoadTagStep } from './components/LoadTagStep';
 import { AdditionalTagsStep } from './components/AdditionalTagsStep';
 import { TrainingPeriodStep } from './components/TrainingPeriodStep';
-import { ModelRunTimeStep } from './components/ModelRunTimeStep';
-import { SummaryStep } from './components/SummaryStep';
+import { ReportDialog } from './components/ReportDialog';
 
 /**
  * Equipment Benchmarking & Optimization (/dashboard/equipment-benchmarking) — React port of the
@@ -26,6 +26,7 @@ import { SummaryStep } from './components/SummaryStep';
  */
 const EquipmentBenchmarkingPage = () => {
   const wizard = useBenchmarkingWizard();
+  const [reportOpen, setReportOpen] = useState(false);
 
   if (wizard.isLoading) {
     return <Box sx={{ p: '40px', fontFamily: noto, color: C.subtle }}>Loading equipment data…</Box>;
@@ -42,6 +43,7 @@ const EquipmentBenchmarkingPage = () => {
   }
 
   const stepsLocked = !wizard.equipmentKey;
+  const tagStepsLocked = !wizard.equipmentKey || !wizard.assetKey;
 
   return (
     <>
@@ -93,9 +95,13 @@ const EquipmentBenchmarkingPage = () => {
             <EquipmentStep
               equipmentOptions={wizard.equipmentOptions}
               equipmentName={wizard.equipmentName}
-              equipmentId={wizard.equipmentId}
               equipmentError={wizard.equipmentError}
-              onSelect={wizard.selectEquipment}
+              onSelectEquipment={wizard.selectEquipment}
+              assetOptions={wizard.assetOptions}
+              assetName={wizard.assetName}
+              assetError={wizard.assetError}
+              assetIsEmpty={wizard.assetIsEmpty}
+              onSelectAsset={wizard.selectAsset}
             />
           </Cell>
           <Cell>
@@ -114,7 +120,7 @@ const EquipmentBenchmarkingPage = () => {
         <Row cols={{ base: '1fr', 820: '1fr 1fr' }}>
           <Cell>
             <LoadTagStep
-              locked={stepsLocked}
+              locked={tagStepsLocked}
               activeTagsEmpty={wizard.activeTagsEmpty}
               activeTags={wizard.activeTags}
               loadTag={wizard.loadTag}
@@ -123,7 +129,7 @@ const EquipmentBenchmarkingPage = () => {
           </Cell>
           <Cell>
             <AdditionalTagsStep
-              locked={stepsLocked}
+              locked={tagStepsLocked}
               activeTagsEmpty={wizard.activeTagsEmpty}
               pool={wizard.additionalTagPool}
               selected={wizard.additionalTags}
@@ -147,26 +153,38 @@ const EquipmentBenchmarkingPage = () => {
             />
           </Cell>
           <Cell>
-            <ModelRunTimeStep value={wizard.modelRunTime} onChange={wizard.setModelRunTime} />
-          </Cell>
-        </Row>
-
-        <Row cols={{ base: '1fr' }}>
-          <Cell>
-            <SummaryStep
-              equipmentName={wizard.equipmentName}
-              equipmentId={wizard.equipmentId}
-              kpi={wizard.kpi}
-              kpiDirection={wizard.kpiDirection}
-              loadTag={wizard.loadTag}
-              additionalTags={wizard.additionalTags}
-              trainingValidation={wizard.trainingValidation}
-              modelRunTime={wizard.modelRunTime}
-              readiness={wizard.readiness}
-            />
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '12px',
+                height: '100%',
+              }}
+            >
+              <Button variant="outlined" onClick={() => setReportOpen(true)}>
+                View Report
+              </Button>
+              <Button variant="contained">Submit</Button>
+            </Box>
           </Cell>
         </Row>
       </Box>
+
+      <ReportDialog
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        equipmentName={wizard.equipmentName}
+        equipmentId={wizard.equipmentId}
+        assetName={wizard.assetName}
+        kpi={wizard.kpi}
+        kpiDirection={wizard.kpiDirection}
+        loadTag={wizard.loadTag}
+        additionalTags={wizard.additionalTags}
+        trainingValidation={wizard.trainingValidation}
+        modelRunTime={wizard.modelRunTime}
+        readiness={wizard.readiness}
+      />
     </>
   );
 };

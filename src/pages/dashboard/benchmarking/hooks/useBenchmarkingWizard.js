@@ -4,27 +4,30 @@ import { benchmarkingService } from '@/services/benchmarkingService';
 import { queryKeys } from '@/constants/queryKeys';
 import {
   buildEquipmentOptions,
+  buildAssetOptions,
   buildKpiOptions,
   buildActiveTags,
   resolveEquipmentSelection,
+  resolveAssetSelection,
   validateTrainingPeriod,
   computeReadiness,
   getDuplicateEquipIdWarning,
+  getDuplicateAssetIdWarning,
   getMappingWarnings,
   todayYmd,
   addDaysYmd,
 } from '../benchmarkingLogic';
 
-export const EQUIPMENT_PLACEHOLDER = '(Select Equipment)';
+export const EQUIPMENT_PLACEHOLDER = '(Select Asset Type)';
 export const ASSET_PLACEHOLDER = '(Select Asset)';
 export const KPI_PLACEHOLDER = '(Select KPI)';
 export const TAG_PLACEHOLDER = '(Select Tag)';
 
 const defaultTrainingPeriod = () => ({
   trainingPeriodMode: 'dateRange',
-  trainingFromDate: addDaysYmd(todayYmd(), -30),
-  trainingToDate: todayYmd(),
-  trainingDays: 30,
+  trainingFromDate: '',
+  trainingToDate: '',
+  trainingDays: '',
 });
 
 const defaultSelections = () => ({
@@ -32,6 +35,10 @@ const defaultSelections = () => ({
   equipmentKey: null,
   equipmentId: null,
   equipmentError: null,
+  assetName: null,
+  assetKey: null,
+  assetId: null,
+  assetError: null,
   kpi: null,
   loadTag: null,
   additionalTags: {},
@@ -43,6 +50,10 @@ const defaultSelections = () => ({
  * Owns the whole wizard's state (PROJECT_DOCUMENTATION.md §6) plus the workbook data query. The
  * business rules themselves (dedupe, normalization, active-tag filtering, validation) live in
  * benchmarkingLogic.js — this hook only wires them to state and the cascading-reset behaviour.
+ *
+ * Workbook revision (2026-12-04): added Asset (scoped to the selected Equipment via Equip_type);
+ * Load Tag / Additional Tags now filter Tag_details by the selected Asset's Asset_id instead of
+ * by Equip_type, so choosing a different equipment OR a different asset resets them.
  */
 export const useBenchmarkingWizard = () => {
   const queryClient = useQueryClient();
@@ -61,18 +72,43 @@ export const useBenchmarkingWizard = () => {
       return [];
     }
     const warnings = [];
-    const dup = getDuplicateEquipIdWarning(data.equipment);
-    if (dup) {
-      warnings.push(dup);
+    const dupEquip = getDuplicateEquipIdWarning(data.equipment);
+    if (dupEquip) {
+      warnings.push(dupEquip);
     }
-    warnings.push(...getMappingWarnings(data.kpi, data.equipment, 'the KPI sheet'));
-    warnings.push(...getMappingWarnings(data.tagDetails, data.equipment, 'Tag_details'));
+    const dupAsset = getDuplicateAssetIdWarning(data.asset);
+    if (dupAsset) {
+      warnings.push(dupAsset);
+    }
+
+    const equipKnownKeys = new Set(
+      data.equipment.map((r) => r._Equip_type_key).filter((k) => k !== null)
+    );
+    warnings.push(...getMappingWarnings(data.kpi, equipKnownKeys, 'the KPI sheet'));
+    warnings.push(...getMappingWarnings(data.asset, equipKnownKeys, 'the Asset sheet'));
+
+    const assetKnownKeys = new Set(
+      data.asset.map((r) => r._Asset_id_key).filter((k) => k !== null)
+    );
+    warnings.push(
+      ...getMappingWarnings(data.tagDetails, assetKnownKeys, 'Tag_details', {
+        keyField: '_Asset_id_key',
+        refLabel: 'Asset_id',
+        refSheetLabel: 'Asset',
+        warnBlank: false,
+      })
+    );
     return warnings;
   }, [data]);
 
   const equipmentOptions = useMemo(
     () => (data ? buildEquipmentOptions(data.equipment) : []),
     [data]
+  );
+
+  const assetOptions = useMemo(
+    () => (data && state.equipmentKey ? buildAssetOptions(data.asset, state.equipmentKey) : []),
+    [data, state.equipmentKey]
   );
 
   const kpiResult = useMemo(
@@ -84,8 +120,8 @@ export const useBenchmarkingWizard = () => {
   );
 
   const activeTags = useMemo(
-    () => (data && state.equipmentKey ? buildActiveTags(data.tagDetails, state.equipmentKey) : []),
-    [data, state.equipmentKey]
+    () => (data && state.assetKey ? buildActiveTags(data.tagDetails, state.assetKey) : []),
+    [data, state.assetKey]
   );
 
   const additionalTagPool = useMemo(
@@ -106,6 +142,7 @@ export const useBenchmarkingWizard = () => {
 
   const readiness = computeReadiness({
     equipmentKey: state.equipmentKey,
+    assetKey: state.assetKey,
     kpi: state.kpi,
     loadTag: state.loadTag,
   });
@@ -124,6 +161,36 @@ export const useBenchmarkingWizard = () => {
       equipmentId: equipId,
       equipmentError: error,
       modelRunTime: prev.modelRunTime,
+    }));
+  };
+
+  const selectAsset = (name) => {
+    if (!name || name === ASSET_PLACEHOLDER) {
+      setState((prev) => ({
+        ...prev,
+        assetName: null,
+        assetKey: null,
+        assetId: null,
+        assetError: null,
+        kpi: null,
+        loadTag: null,
+        additionalTags: {},
+      }));
+      return;
+    }
+    const { key, assetId, error } = resolveAssetSelection(
+      name,
+      data?.asset ?? [],
+      state.equipmentKey
+    );
+    setState((prev) => ({
+      ...prev,
+      assetName: name,
+      assetKey: key,
+      assetId,
+      assetError: error,
+      loadTag: null,
+      additionalTags: {},
     }));
   };
 
@@ -182,6 +249,14 @@ export const useBenchmarkingWizard = () => {
     equipmentError: state.equipmentError,
     selectEquipment,
 
+    assetOptions,
+    assetIsEmpty: Boolean(state.equipmentKey) && assetOptions.length === 0,
+    assetName: state.assetName,
+    assetKey: state.assetKey,
+    assetId: state.assetId,
+    assetError: state.assetError,
+    selectAsset,
+
     kpiOptions: kpiResult.options,
     kpiWarnings: kpiResult.warnings,
     kpiIsEmpty: kpiResult.isEmpty,
@@ -189,7 +264,7 @@ export const useBenchmarkingWizard = () => {
     kpiDirection: kpiResult.options.find((o) => o.kpi === state.kpi)?.direction ?? null,
     selectKpi,
 
-    activeTagsEmpty: Boolean(state.equipmentKey) && activeTags.length === 0,
+    activeTagsEmpty: Boolean(state.assetKey) && activeTags.length === 0,
     activeTags,
     loadTag: state.loadTag,
     selectLoadTag,

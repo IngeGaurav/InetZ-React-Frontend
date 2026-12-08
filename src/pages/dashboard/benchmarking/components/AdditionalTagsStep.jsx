@@ -29,7 +29,7 @@ export const AdditionalTagsStep = ({ locked, activeTagsEmpty, pool, selected, on
   const selectedList = Object.values(selected);
 
   return (
-    <StepCard step={4} title="Select Additional Important Tags" subtitle="Optional" locked={locked}>
+    <StepCard step={4} title="Select Process Variables" subtitle="Optional" locked={locked}>
       {activeTagsEmpty ? (
         <Banner variant="warning">
           No eligible tags were found for this equipment in Tag_details.
@@ -62,7 +62,7 @@ export const AdditionalTagsStep = ({ locked, activeTagsEmpty, pool, selected, on
           renderInput={(params) => (
             <TextField
               {...params}
-              label="Additional Tags"
+              label="Process Variables"
               placeholder="Search by tag name or description"
             />
           )}
@@ -71,7 +71,7 @@ export const AdditionalTagsStep = ({ locked, activeTagsEmpty, pool, selected, on
       )}
       {selectedList.length === 0 && (
         <Typography sx={{ fontFamily: noto, fontSize: 12, color: C.subtle }}>
-          No additional tags selected. This step is optional; you can continue.
+          No process variables selected. This step is optional; you can continue.
         </Typography>
       )}
     </StepCard>

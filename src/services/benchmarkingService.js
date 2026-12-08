@@ -5,14 +5,21 @@ import * as XLSX from 'xlsx';
  * Python/Streamlit tool's Excel loader (PROJECT_DOCUMENTATION.md §2) — there is no backend route
  * for this yet, so the workbook itself (`Interface_working.xlsx`) is served as a static asset and
  * parsed in the browser with SheetJS instead of pandas/openpyxl. The shape returned here
- * (`{ equipment, kpi, tagDetails, tagData }`) is what a future REST API would hand back, so only
- * this file should need to change when that API exists.
+ * (`{ equipment, kpi, asset, tagDetails, tagData }`) is what a future REST API would hand back, so
+ * only this file should need to change when that API exists.
+ *
+ * Workbook revision (2026-12-04): Equipment/KPI's join column was renamed Equip_id → Equip_type;
+ * a new Asset sheet (Asset_name, Equip_type, Asset_id) lets the UI narrow an equipment down to a
+ * specific physical asset; Tag_details now joins to Asset via Asset_id instead of joining to
+ * Equipment directly — a tag with a blank Asset_id is a default/global tag (shown regardless of
+ * which asset is selected), not a data-quality problem.
  */
 const WORKBOOK_URL = '/data/Interface_working.xlsx';
 
 const REQUIRED_SHEETS = {
   Equipment: ['Equipment', 'Equip_type'],
   KPI: ['Equip_type', 'KPI', 'Direction'],
+  Asset: ['Asset_name', 'Equip_type', 'Asset_id'],
   Tag_details: [
     'TagName',
     'Description',
@@ -25,7 +32,6 @@ const REQUIRED_SHEETS = {
   ],
   Tag_data: ['date', 'Tag', 'Value'],
   Tag_data_org: ['date'],
-  Asset: ['Asset_name', 'Equip_type', 'Asset_id'],
 };
 
 const trim = (v) => (typeof v === 'string' ? v.trim() : v);
@@ -61,7 +67,8 @@ const assertSchema = (workbook) => {
 };
 
 // §2.3.3 — numeric-string equivalence ("1" / 1 / "1.0" all key to "1"); otherwise trimmed,
-// case-folded text. Blank/NaN → null (cannot be matched to anything).
+// case-folded text. Blank/NaN → null (cannot be matched to anything). Shared by every id-like
+// join column (Equip_type, Asset_id), not just the original Equip_id.
 export const normalizeEquipId = (raw) => {
   if (raw === null || raw === undefined) {
     return null;
@@ -77,8 +84,15 @@ export const normalizeEquipId = (raw) => {
   return str.toLowerCase();
 };
 
-const withEquipIdKey = (rows) =>
-  rows.map((r) => ({ ...r, _Equip_id_key: normalizeEquipId(r.Equip_type) }));
+// Derives one normalized `_<column>_key` per requested column, e.g. withKeys(rows, { _Equip_type_key: 'Equip_type' }).
+const withKeys = (rows, mapping) =>
+  rows.map((r) => {
+    const keys = {};
+    Object.entries(mapping).forEach(([keyName, column]) => {
+      keys[keyName] = normalizeEquipId(r[column]);
+    });
+    return { ...r, ...keys };
+  });
 
 /**
  * Fetches and parses the workbook. `bypassCache: true` (the "Refresh Data" action) forces a
@@ -99,9 +113,13 @@ export const benchmarkingService = {
 
     return {
       sourcePath: WORKBOOK_URL,
-      equipment: withEquipIdKey(sheetToRows(workbook, 'Equipment')),
-      kpi: withEquipIdKey(sheetToRows(workbook, 'KPI')),
-      tagDetails: withEquipIdKey(sheetToRows(workbook, 'Tag_details')),
+      equipment: withKeys(sheetToRows(workbook, 'Equipment'), { _Equip_type_key: 'Equip_type' }),
+      kpi: withKeys(sheetToRows(workbook, 'KPI'), { _Equip_type_key: 'Equip_type' }),
+      asset: withKeys(sheetToRows(workbook, 'Asset'), {
+        _Equip_type_key: 'Equip_type',
+        _Asset_id_key: 'Asset_id',
+      }),
+      tagDetails: withKeys(sheetToRows(workbook, 'Tag_details'), { _Asset_id_key: 'Asset_id' }),
       tagData: sheetToRows(workbook, 'Tag_data'),
     };
   },

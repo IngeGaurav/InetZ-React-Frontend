@@ -28,6 +28,7 @@ const Field = ({ label, value }) => (
 export const SummaryStep = ({
   equipmentName,
   equipmentId,
+  assetName,
   kpi,
   kpiDirection,
   loadTag,
@@ -48,6 +49,7 @@ export const SummaryStep = ({
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <Field label="Equipment" value={equipmentName} />
           {/* <Field label="Equip_id" value={equipmentId ?? (equipmentName ? 'Not available' : null)} /> */}
+          <Field label="Asset" value={assetName} />
           <Field label="KPI" value={kpi} />
           <Field label="Direction" value={kpi ? (kpiDirection ?? 'Not specified') : null} />
         </Box>
@@ -79,17 +81,17 @@ export const SummaryStep = ({
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: '18px' }}>
         <Field label="Training Data Period" value={trainingText} />
-        <Field label="Model Run Time" value={modelRunTime || null} />
+        {/* <Field label="Model Run Time" value={modelRunTime || null} /> */}
       </Box>
 
       {readiness ? (
         <Banner variant="success">
-          Steps 1–6 selections are complete. Additional tags are optional. Model execution and
-          automatic scheduling are not yet implemented.
+          Equipment, Asset, KPI, and Load Tag selections are complete. Additional tags are optional.
+          Model execution and automatic scheduling are not yet implemented.
         </Banner>
       ) : (
         <Banner variant="info">
-          Select an equipment, KPI, and load tag to complete the required selections.
+          Select an equipment, asset, KPI, and load tag to complete the required selections.
         </Banner>
       )}
     </StepCard>

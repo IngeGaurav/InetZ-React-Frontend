@@ -6,13 +6,14 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { DatePicker } from '@/components/common/DatePicker/DatePicker';
 import { noto, C } from '@/pages/dashboard/emission/emissionTheme';
+import { todayYmd, maxTrainingFromYmd, MIN_TRAINING_DAYS } from '../benchmarkingLogic';
 import { StepCard } from './StepCard';
 import { Banner } from './Banner';
 
-// 'YYYY-MM-DD' → 'DD/MM/YY'
-const ddmmyy = (ymd) => {
+// 'YYYY-MM-DD' → 'DD/MM/YYYY'
+const ddmmyyyy = (ymd) => {
   const [y, m, d] = ymd.split('-');
-  return `${d}/${m}/${y.slice(2)}`;
+  return `${d}/${m}/${y}`;
 };
 
 /**
@@ -31,7 +32,8 @@ export const TrainingPeriodStep = ({
   onToDateChange,
   onDaysChange,
 }) => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayYmd();
+  const maxFromDate = maxTrainingFromYmd();
   return (
     <StepCard step={5} title="Select Training Data Period">
       <RadioGroup row value={mode} onChange={(e) => onModeChange(e.target.value)}>
@@ -49,16 +51,37 @@ export const TrainingPeriodStep = ({
 
       {mode === 'dateRange' ? (
         <Box sx={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <DatePicker label="From date" value={fromDate} onChange={onFromDateChange} max={today} />
-          <DatePicker label="To date" value={toDate} onChange={onToDateChange} max={today} />
+          <DatePicker
+            label="From date"
+            value={fromDate}
+            onChange={onFromDateChange}
+            max={maxFromDate}
+            placeholder="DD_MM_YYYY"
+          />
+          <DatePicker
+            label="To date"
+            value={toDate}
+            onChange={onToDateChange}
+            min={fromDate || undefined}
+            max={today}
+            placeholder="DD_MM_YYYY"
+          />
         </Box>
       ) : (
         <TextField
           type="number"
           label="Number of days of training data"
           value={days}
-          onChange={(e) => onDaysChange(Math.min(3650, Math.max(1, Number(e.target.value) || 1)))}
-          slotProps={{ htmlInput: { min: 1, max: 3650 } }}
+          onChange={(e) => {
+            const raw = e.target.value;
+            if (raw === '') {
+              onDaysChange('');
+              return;
+            }
+            const n = Number(raw);
+            onDaysChange(Number.isNaN(n) ? '' : Math.min(3650, Math.max(0, n)));
+          }}
+          slotProps={{ htmlInput: { min: MIN_TRAINING_DAYS, max: 3650 } }}
           sx={{ width: 260 }}
         />
       )}
@@ -69,8 +92,8 @@ export const TrainingPeriodStep = ({
       )}
       {trainingValidation.startDate && trainingValidation.endDate && (
         <Typography sx={{ fontFamily: noto, fontSize: 11.5, color: C.subtle }}>
-          Training period: <b>{ddmmyy(trainingValidation.startDate)}</b> to{' '}
-          <b>{ddmmyy(trainingValidation.endDate)}</b>
+          Training period: <b>{ddmmyyyy(trainingValidation.startDate)}</b> to{' '}
+          <b>{ddmmyyyy(trainingValidation.endDate)}</b>
         </Typography>
       )}
     </StepCard>

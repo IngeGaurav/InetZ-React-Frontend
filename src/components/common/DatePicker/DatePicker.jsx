@@ -40,9 +40,9 @@ const parseYmd = (s) => {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 };
 // dd/mm/yyyy — the format Angular's calendar showed.
-const display = (s) => {
+const display = (s, placeholder) => {
   const d = parseYmd(s);
-  return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : 'Select date';
+  return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : placeholder;
 };
 
 const DatePicker = ({
@@ -54,6 +54,7 @@ const DatePicker = ({
   clearable = true,
   width = 170,
   compact = true,
+  placeholder = 'Select date',
 }) => {
   const [anchor, setAnchor] = useState(null);
   const selected = parseYmd(value);
@@ -136,7 +137,7 @@ const DatePicker = ({
           <Box sx={{ color: t.chrome.iconAccent, display: 'flex' }}>
             <CalendarIcon size={14} />
           </Box>
-          {display(value)}
+          {display(value, placeholder)}
         </Box>
       </FieldTrigger>
       <Popover
