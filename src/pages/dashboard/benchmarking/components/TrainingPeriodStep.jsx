@@ -6,7 +6,12 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { DatePicker } from '@/components/common/DatePicker/DatePicker';
 import { noto, C } from '@/pages/dashboard/emission/emissionTheme';
-import { todayYmd, maxTrainingFromYmd, MIN_TRAINING_DAYS } from '../benchmarkingLogic';
+import {
+  todayYmd,
+  maxTrainingFromYmd,
+  minTrainingToYmd,
+  MIN_TRAINING_DAYS,
+} from '../benchmarkingLogic';
 import { StepCard } from './StepCard';
 import { Banner } from './Banner';
 
@@ -34,8 +39,9 @@ export const TrainingPeriodStep = ({
 }) => {
   const today = todayYmd();
   const maxFromDate = maxTrainingFromYmd();
+  const minToDate = minTrainingToYmd(fromDate);
   return (
-    <StepCard step={5} title="Select Training Data Period">
+    <StepCard step={5} title="Select Training Data Period (Minimum 1 year)">
       <RadioGroup row value={mode} onChange={(e) => onModeChange(e.target.value)}>
         <FormControlLabel
           value="dateRange"
@@ -62,7 +68,7 @@ export const TrainingPeriodStep = ({
             label="To date"
             value={toDate}
             onChange={onToDateChange}
-            min={fromDate || undefined}
+            min={minToDate || undefined}
             max={today}
             placeholder="DD_MM_YYYY"
           />

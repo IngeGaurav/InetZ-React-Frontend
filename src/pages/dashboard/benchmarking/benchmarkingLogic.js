@@ -252,12 +252,16 @@ export const addDaysYmd = (ymd, delta) => {
   const [y, m, d] = ymd.split('-').map(Number);
   return toYmd(new Date(y, m - 1, d + delta));
 };
+export const addYearsYmd = (ymd, delta) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return toYmd(new Date(y + delta, m - 1, d));
+};
 // Latest selectable "From" date for Step 5's dateRange mode — exactly 1 year before today. No
 // lower bound: the user can pick any date further back than that.
-export const maxTrainingFromYmd = () => {
-  const [y, m, d] = todayYmd().split('-').map(Number);
-  return toYmd(new Date(y - 1, m - 1, d));
-};
+export const maxTrainingFromYmd = () => addYearsYmd(todayYmd(), -1);
+// Earliest selectable "To" date once a "From" date is picked — the gap between From and To must
+// be at least 1 year, so To's floor is From + 1 year (its ceiling stays today, handled separately).
+export const minTrainingToYmd = (fromDate) => (fromDate ? addYearsYmd(fromDate, 1) : null);
 
 // Minimum "number of days" of training data (Step 5 numberOfDays mode) — same 1-year floor as
 // the dateRange mode's From date, expressed as a day count instead of a calendar date.
@@ -294,14 +298,6 @@ export const validateTrainingPeriod = ({ mode, fromDate, toDate, days }) => {
   if (!from || !to) {
     return { startDate: null, endDate: null, error: null, warning: null };
   }
-  if (from > to) {
-    return {
-      startDate: null,
-      endDate: null,
-      error: 'From date must be on or before To date.',
-      warning: null,
-    };
-  }
   if (to > today) {
     return {
       startDate: null,
@@ -315,6 +311,14 @@ export const validateTrainingPeriod = ({ mode, fromDate, toDate, days }) => {
       startDate: null,
       endDate: null,
       error: 'The From date must be at least 1 year before today.',
+      warning: null,
+    };
+  }
+  if (to < minTrainingToYmd(from)) {
+    return {
+      startDate: null,
+      endDate: null,
+      error: 'The To date must be at least 1 year after the From date.',
       warning: null,
     };
   }

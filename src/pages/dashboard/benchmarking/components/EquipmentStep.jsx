@@ -27,7 +27,7 @@ export const EquipmentStep = ({
   const assetChoices = [ASSET_PLACEHOLDER, ...assetOptions.map((o) => o.name)];
 
   return (
-    <StepCard step={1} title="Select Equipment">
+    <StepCard step={1} title="Select Asset">
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
         <Dropdown
           label="Asset Type"
@@ -49,7 +49,7 @@ export const EquipmentStep = ({
       </Box>
       {!equipmentName && (
         <Typography sx={{ fontFamily: noto, fontSize: 12, color: C.subtle }}>
-          Select an equipment to enable the Asset, KPI and tag selection steps.
+          Select an asset type to enable the Asset, KPI and tag selection steps.
         </Typography>
       )}
       {equipmentError && <Banner variant="error">{equipmentError}</Banner>}
